@@ -1,6 +1,14 @@
-# Primeira Aplicação React
+# Carrinho de Compras em React
 
-Aplicação criada com Vite (template React) para praticar JSX, componentização e props.
+Aplicação interativa feita com React, Vite e Tailwind CSS para praticar estado, eventos e imutabilidade.
+
+## Funcionalidades
+
+- Contador com `useState`
+- Adicionar e remover produtos do carrinho
+- Cálculo do valor total
+- Feedback visual no botão ao adicionar um item
+- Checkout com validação do nome (borda vermelha e mensagem de erro)
 
 ## Como executar
 
@@ -9,79 +17,23 @@ npm install
 npm run dev
 ```
 
-Depois, abra o endereço exibido no terminal (normalmente http://localhost:5173).
-
-## Estrutura
-
-```
-src/
-├── components/
-│   ├── App/App.jsx        # monta a página
-│   ├── Header/Header.jsx  # título
-│   ├── Card/Card.jsx      # recebe dados via props
-│   ├── Button/Button.jsx  # variantes primary, secondary, danger
-│   ├── Badge/Badge.jsx    # variantes info, success, warning
-│   ├── Input/Input.jsx    # variantes default, error
-│   ├── Alert/Alert.jsx    # variantes success, error, warning
-│   ├── Lista/Lista.jsx    # renderiza um array com .map() e key
-│   └── Footer/Footer.jsx  # rodapé
-├── index.css
-└── main.jsx
-```
-
 ## Reflexão
 
-### Explique a diferença entre a abordagem imperativa (JavaScript puro/manipulação do DOM) e a declarativa (React). Por que o Virtual DOM otimiza a performance?
+### Por que não devemos mutar o estado diretamente (ex: `carrinho.push(item)`) e qual a importância do spread operator (`[...carrinho, item]`) no React?
 
-Na abordagem **imperativa**, o programador descreve o passo a passo de como mudar a tela: busca o elemento, cria novos nós, altera o texto e os insere na página.
+O React decide se precisa renderizar novamente comparando o valor novo do estado com o anterior pela referência. O `carrinho.push(item)` altera o mesmo array, então a referência não muda. Mesmo que a função atualizadora seja chamada com esse array, o React entende que nada mudou e pode não atualizar a tela.
 
 ```js
-const ul = document.querySelector('ul')
-itens.forEach((item) => {
-  const li = document.createElement('li')
-  li.textContent = item
-  ul.appendChild(li)
-})
+// Errado: altera o array que já está no estado
+carrinho.push(item)
+setCarrinho(carrinho)
+
+// Certo: cria um novo array
+setCarrinho([...carrinho, item])
 ```
 
-Na abordagem **declarativa**, o programador descreve como a interface deve ficar para determinados dados, e o React se encarrega de atualizar o DOM.
+O spread operator copia os itens para um novo array, com uma nova referência, e o React percebe a mudança. Manter o estado imutável também evita efeitos inesperados em outras partes do código que usam o valor anterior, e facilita encontrar erros.
 
-```jsx
-<ul>
-  {itens.map((item) => (
-    <li key={item}>{item}</li>
-  ))}
-</ul>
-```
+O spread faz uma cópia rasa. Para alterar um objeto dentro do array, como a quantidade de um produto, também é preciso copiar o objeto: `{ ...item, quantidade: item.quantidade + 1 }`.
 
-Com isso, não é preciso sincronizar a tela com os dados manualmente, o que reduz erros e facilita a manutenção.
-
-O **Virtual DOM** é uma representação da interface em objetos JavaScript, mantida na memória. Quando os dados mudam, o React gera uma nova representação, compara com a anterior (processo chamado de *reconciliação*) e aplica no DOM real apenas as diferenças.
-
-Isso ajuda na performance porque alterar o DOM real pode ser custoso, já que o navegador talvez precise recalcular estilos, layout e redesenhar a tela. O React evita alterações desnecessárias e agrupa atualizações. A propriedade `key` ajuda nessa comparação, identificando quais itens de uma lista foram adicionados, removidos ou movidos.
-
-Vale lembrar que o Virtual DOM não é sempre mais rápido que uma manipulação manual bem otimizada, pois a comparação também tem um custo. Sua vantagem é entregar um bom desempenho sem que o programador precise controlar cada alteração no DOM.
-
-## Estilização com Tailwind CSS
-
-Os componentes são estilizados com Tailwind CSS 3, configurado em `tailwind.config.js`. As variações são escolhidas por props, por exemplo `<Button variant="danger">`.
-
-As classes de cada variante são escritas por completo em um objeto. Montar nomes como `bg-${cor}-500` não funciona de forma confiável, porque o Tailwind só gera as classes que encontra inteiras no código.
-
-### Quais as vantagens e desvantagens de usar Tailwind CSS em vez de arquivos CSS tradicionais na componentização do React?
-
-**Vantagens**
-
-- O estilo fica junto do componente, sem alternar entre arquivos.
-- Não é preciso inventar nomes de classes, e há menos conflitos entre estilos globais.
-- Espaçamentos e cores seguem uma escala padrão, o que mantém a consistência.
-- O CSS final contém apenas as classes usadas.
-- Apagar um componente também remove a referência aos seus estilos.
-
-**Desvantagens**
-
-- O `className` pode ficar longo e difícil de ler.
-- É preciso aprender os nomes das classes utilitárias.
-- Estilos podem se repetir se não forem organizados em componentes.
-- Exige instalação e configuração no processo de build.
-- Classes montadas dinamicamente exigem cuidado.
+Quando o novo estado depende do anterior, o ideal é usar a forma com função, `setCarrinho((atual) => [...atual, item])`, que sempre recebe o valor mais recente.

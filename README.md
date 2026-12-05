@@ -19,6 +19,10 @@ src/
 │   ├── App/App.jsx        # monta a página
 │   ├── Header/Header.jsx  # título
 │   ├── Card/Card.jsx      # recebe dados via props
+│   ├── Button/Button.jsx  # variantes primary, secondary, danger
+│   ├── Badge/Badge.jsx    # variantes info, success, warning
+│   ├── Input/Input.jsx    # variantes default, error
+│   ├── Alert/Alert.jsx    # variantes success, error, warning
 │   ├── Lista/Lista.jsx    # renderiza um array com .map() e key
 │   └── Footer/Footer.jsx  # rodapé
 ├── index.css
@@ -57,3 +61,27 @@ O **Virtual DOM** é uma representação da interface em objetos JavaScript, man
 Isso ajuda na performance porque alterar o DOM real pode ser custoso, já que o navegador talvez precise recalcular estilos, layout e redesenhar a tela. O React evita alterações desnecessárias e agrupa atualizações. A propriedade `key` ajuda nessa comparação, identificando quais itens de uma lista foram adicionados, removidos ou movidos.
 
 Vale lembrar que o Virtual DOM não é sempre mais rápido que uma manipulação manual bem otimizada, pois a comparação também tem um custo. Sua vantagem é entregar um bom desempenho sem que o programador precise controlar cada alteração no DOM.
+
+## Estilização com Tailwind CSS
+
+Os componentes são estilizados com Tailwind CSS 3, configurado em `tailwind.config.js`. As variações são escolhidas por props, por exemplo `<Button variant="danger">`.
+
+As classes de cada variante são escritas por completo em um objeto. Montar nomes como `bg-${cor}-500` não funciona de forma confiável, porque o Tailwind só gera as classes que encontra inteiras no código.
+
+### Quais as vantagens e desvantagens de usar Tailwind CSS em vez de arquivos CSS tradicionais na componentização do React?
+
+**Vantagens**
+
+- O estilo fica junto do componente, sem alternar entre arquivos.
+- Não é preciso inventar nomes de classes, e há menos conflitos entre estilos globais.
+- Espaçamentos e cores seguem uma escala padrão, o que mantém a consistência.
+- O CSS final contém apenas as classes usadas.
+- Apagar um componente também remove a referência aos seus estilos.
+
+**Desvantagens**
+
+- O `className` pode ficar longo e difícil de ler.
+- É preciso aprender os nomes das classes utilitárias.
+- Estilos podem se repetir se não forem organizados em componentes.
+- Exige instalação e configuração no processo de build.
+- Classes montadas dinamicamente exigem cuidado.

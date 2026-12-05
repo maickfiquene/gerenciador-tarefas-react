@@ -1,14 +1,12 @@
-# Carrinho de Compras em React
+# Gerenciador de Tarefas em React
 
-Aplicação interativa feita com React, Vite e Tailwind CSS para praticar estado, eventos e imutabilidade.
+Aplicação feita com React, Vite e Tailwind CSS para praticar lifting state up e `useEffect`.
 
 ## Funcionalidades
 
-- Contador com `useState`
-- Adicionar e remover produtos do carrinho
-- Cálculo do valor total
-- Feedback visual no botão ao adicionar um item
-- Checkout com validação do nome (borda vermelha e mensagem de erro)
+- Adicionar, concluir e remover tarefas
+- Título da aba com a quantidade de tarefas pendentes
+- Contador do tempo em que a página está aberta
 
 ## Como executar
 
@@ -17,23 +15,28 @@ npm install
 npm run dev
 ```
 
+## Organização do estado
+
+A lista de tarefas fica no `App`, e não dentro de um dos filhos, porque `Formulario` precisa acrescentar itens e `Lista` precisa exibi-los.
+
 ## Reflexão
 
-### Por que não devemos mutar o estado diretamente (ex: `carrinho.push(item)`) e qual a importância do spread operator (`[...carrinho, item]`) no React?
+### O que acontece se omitirmos o array de dependências do `useEffect`?
 
-O React decide se precisa renderizar novamente comparando o valor novo do estado com o anterior pela referência. O `carrinho.push(item)` altera o mesmo array, então a referência não muda. Mesmo que a função atualizadora seja chamada com esse array, o React entende que nada mudou e pode não atualizar a tela.
+O efeito passa a rodar depois de toda renderização do componente. Isso pode repetir trabalho sem necessidade e, se o efeito atualizar um estado a cada execução, causar um ciclo infinito de renderizações.
 
-```js
-// Errado: altera o array que já está no estado
-carrinho.push(item)
-setCarrinho(carrinho)
+- Sem array: roda depois de toda renderização.
+- Com `[]`: roda quando o componente é montado.
+- Com `[valor]`: roda na montagem e quando `valor` muda.
 
-// Certo: cria um novo array
-setCarrinho([...carrinho, item])
-```
+A função retornada pelo efeito (cleanup) roda antes da próxima execução e quando o componente é desmontado. No modo de desenvolvimento com `StrictMode`, o React monta, desmonta e monta novamente para ajudar a encontrar falhas no cleanup.
 
-O spread operator copia os itens para um novo array, com uma nova referência, e o React percebe a mudança. Manter o estado imutável também evita efeitos inesperados em outras partes do código que usam o valor anterior, e facilita encontrar erros.
+### Como funciona o fluxo de dados no lifting state up?
 
-O spread faz uma cópia rasa. Para alterar um objeto dentro do array, como a quantidade de um produto, também é preciso copiar o objeto: `{ ...item, quantidade: item.quantidade + 1 }`.
+O estado sobe para o ancestral comum dos componentes que precisam dele. Os dados descem para os filhos por props, e os eventos sobem por funções que o pai também envia por props.
 
-Quando o novo estado depende do anterior, o ideal é usar a forma com função, `setCarrinho((atual) => [...atual, item])`, que sempre recebe o valor mais recente.
+1. O usuário envia o `Formulario`, que chama `onAdicionar(texto)`.
+2. O `App` atualiza o estado com a nova tarefa.
+3. O `App` renderiza novamente e envia o novo array para a `Lista`.
+
+Os irmãos não se comunicam diretamente: o pai é a única fonte da verdade.

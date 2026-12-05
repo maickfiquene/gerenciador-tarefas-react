@@ -1,54 +1,47 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Header from '../Header/Header.jsx'
 import Footer from '../Footer/Footer.jsx'
-import Contador from '../Contador/Contador.jsx'
-import Produtos from '../Produtos/Produtos.jsx'
-import Carrinho from '../Carrinho/Carrinho.jsx'
-import Checkout from '../Checkout/Checkout.jsx'
-
-const produtos = [
-  { id: 1, nome: 'Teclado', preco: 150 },
-  { id: 2, nome: 'Mouse', preco: 80 },
-  { id: 3, nome: 'Fone de ouvido', preco: 120 },
-]
+import Formulario from '../Formulario/Formulario.jsx'
+import Lista from '../Lista/Lista.jsx'
+import Cronometro from '../Cronometro/Cronometro.jsx'
 
 function App() {
-  const [carrinho, setCarrinho] = useState([])
+  // Estado no pai, pois Formulario e Lista dependem dele (lifting state up)
+  const [tarefas, setTarefas] = useState([])
 
-  // O total é calculado a partir do carrinho, sem precisar de outro estado
-  const total = carrinho.reduce((soma, item) => soma + item.preco * item.quantidade, 0)
+  const pendentes = tarefas.filter((tarefa) => !tarefa.concluida).length
+  const resumo = `${pendentes} ${pendentes === 1 ? 'tarefa pendente' : 'tarefas pendentes'}`
 
-  function adicionar(produto) {
-    setCarrinho((atual) =>
-      atual.some((item) => item.id === produto.id)
-        ? atual.map((item) =>
-            item.id === produto.id ? { ...item, quantidade: item.quantidade + 1 } : item,
-          )
-        : [...atual, { ...produto, quantidade: 1 }],
+  useEffect(() => {
+    document.title = resumo
+  }, [resumo])
+
+  function adicionar(texto) {
+    setTarefas((atual) => [...atual, { id: crypto.randomUUID(), texto, concluida: false }])
+  }
+
+  function alternar(id) {
+    setTarefas((atual) =>
+      atual.map((tarefa) => (tarefa.id === id ? { ...tarefa, concluida: !tarefa.concluida } : tarefa)),
     )
   }
 
-  // Remove uma unidade; o item sai da lista quando a quantidade chega a zero
   function remover(id) {
-    setCarrinho((atual) =>
-      atual
-        .map((item) => (item.id === id ? { ...item, quantidade: item.quantidade - 1 } : item))
-        .filter((item) => item.quantidade > 0),
-    )
+    setTarefas((atual) => atual.filter((tarefa) => tarefa.id !== id))
   }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-100 text-slate-800">
-      <Header titulo="Carrinho de Compras" />
+      <Header titulo="Gerenciador de Tarefas" />
 
-      <main className="mx-auto w-full max-w-4xl flex-1 space-y-8 px-4 py-8">
-        <Contador />
-        <Produtos produtos={produtos} onAdicionar={adicionar} />
-        <Carrinho itens={carrinho} total={total} onRemover={remover} />
-        <Checkout carrinhoVazio={carrinho.length === 0} onFinalizar={() => setCarrinho([])} />
+      <main className="mx-auto w-full max-w-2xl flex-1 space-y-6 px-4 py-8">
+        <Formulario onAdicionar={adicionar} />
+        <p className="font-semibold">{resumo}</p>
+        <Lista tarefas={tarefas} onAlternar={alternar} onRemover={remover} />
+        <Cronometro />
       </main>
 
-      <Footer texto="Atividade de estado e eventos no React" />
+      <Footer texto="Atividade de lifting state up e useEffect" />
     </div>
   )
 }
